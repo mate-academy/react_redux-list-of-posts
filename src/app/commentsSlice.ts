@@ -1,16 +1,20 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { getPostComments } from '../api/comments';
 import { Comment } from '../types/Comment';
+import {
+  createComment,
+  deleteComment as deleteCommentApi,
+  getPostComments,
+} from '../api/comments';
 
 type CommentsState = {
   items: Comment[];
-  loading: boolean;
+  loaded: boolean;
   hasError: string;
 };
 
 const initialState: CommentsState = {
   items: [],
-  loading: false,
+  loaded: false,
   hasError: '',
 };
 
@@ -23,6 +27,24 @@ export const loadComments = createAsyncThunk<Comment[], number>(
   },
 );
 
+export const addComment = createAsyncThunk<Comment, Omit<Comment, 'id'>>(
+  'comments/addComment',
+  async commentData => {
+    const createdComment = await createComment(commentData);
+
+    return createdComment;
+  },
+);
+
+export const deleteComment = createAsyncThunk<number, number>(
+  'comments/deleteComment',
+  async commentId => {
+    await deleteCommentApi(commentId);
+
+    return commentId;
+  },
+);
+
 const commentsSlice = createSlice({
   name: 'comments',
   initialState,
@@ -30,18 +52,26 @@ const commentsSlice = createSlice({
   extraReducers: builder => {
     builder
       .addCase(loadComments.pending, state => {
-        state.loading = true;
+        state.loaded = false;
         state.hasError = '';
         state.items = [];
       })
       .addCase(loadComments.fulfilled, (state, action) => {
         state.items = action.payload;
-        state.loading = false;
+        state.loaded = true;
         state.hasError = '';
       })
       .addCase(loadComments.rejected, state => {
-        state.loading = false;
+        state.loaded = true;
         state.hasError = 'Something were wrong!';
+      })
+      .addCase(addComment.fulfilled, (state, action) => {
+        state.items.push(action.payload);
+      })
+      .addCase(deleteComment.fulfilled, (state, action) => {
+        state.items = state.items.filter(
+          comment => comment.id !== action.payload,
+        );
       });
   },
 });

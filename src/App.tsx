@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/indent */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import classNames from 'classnames';
 
 import 'bulma/css/bulma.css';
@@ -10,22 +10,21 @@ import { PostsList } from './components/PostsList';
 import { PostDetails } from './components/PostDetails';
 import { UserSelector } from './components/UserSelector';
 import { Loader } from './components/Loader';
-import { User } from './types/User';
-import { Post } from './types/Post';
 import { loadUsers } from './app/usersSlice';
 import { useAppDispatch, useAppSelector } from './app/hooks';
 import { loadPosts } from './app/postsSlice';
+import { setPost } from './app/selectedPostSlice';
 
 export const App: React.FC = () => {
-  const [author, setAuthor] = useState<User | null>(null);
-  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
-
   const dispatch = useAppDispatch();
+
+  const { post: selectedPost } = useAppSelector(state => state.selectedPost);
+  const { author } = useAppSelector(state => state.author);
 
   useEffect(() => {
     // we clear the post when an author is changed
     // not to confuse the user
-    setSelectedPost(null);
+    dispatch(setPost(null));
 
     if (author) {
       dispatch(loadPosts(author.id));
@@ -34,11 +33,9 @@ export const App: React.FC = () => {
 
   const {
     items: posts,
-    loading: postsLoading,
+    loaded: postsLoaded,
     hasError: postsHasError,
   } = useAppSelector(state => state.posts);
-
-  const { loading: userLoading } = useAppSelector(state => state.users);
 
   useEffect(() => {
     dispatch(loadUsers());
@@ -50,16 +47,16 @@ export const App: React.FC = () => {
         <div className="tile is-ancestor">
           <div className="tile is-parent">
             <div className="tile is-child box is-success">
-              <div className="block" data-cy="UserSelector">
-                <UserSelector value={author} onChange={setAuthor} />
+              <div className="block">
+                <UserSelector />
               </div>
 
               <div className="block" data-cy="MainContent">
                 {!author && <p data-cy="NoSelectedUser">No user selected</p>}
 
-                {author && postsLoading && <Loader />}
+                {author && !postsLoaded && <Loader />}
 
-                {author && !postsLoading && postsHasError && (
+                {author && postsLoaded && postsHasError && (
                   <div
                     className="notification is-danger"
                     data-cy="PostsLoadingError"
@@ -69,8 +66,7 @@ export const App: React.FC = () => {
                 )}
 
                 {author &&
-                  !userLoading &&
-                  !postsLoading &&
+                  postsLoaded &&
                   !postsHasError &&
                   posts.length === 0 && (
                     <div
@@ -81,15 +77,9 @@ export const App: React.FC = () => {
                     </div>
                   )}
                 {author &&
-                  !postsLoading &&
+                  postsLoaded &&
                   !postsHasError &&
-                  posts.length > 0 && (
-                    <PostsList
-                      posts={posts}
-                      selectedPostId={selectedPost?.id}
-                      onPostSelected={setSelectedPost}
-                    />
-                  )}
+                  posts.length > 0 && <PostsList posts={posts} />}
               </div>
             </div>
           </div>

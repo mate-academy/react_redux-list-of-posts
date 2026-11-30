@@ -1,20 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import classNames from 'classnames';
+import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { User } from '../types/User';
-import { useAppSelector } from '../app/hooks';
+import { setAuthor } from '../app/authorSlice';
+import { setPost } from '../app/selectedPostSlice';
 
-type Props = {
-  value: User | null;
-  onChange: (user: User) => void;
-};
-
-export const UserSelector: React.FC<Props> = ({
-  value: selectedUser,
-  onChange,
-}) => {
+export const UserSelector = () => {
+  const dispatch = useAppDispatch();
   const [expanded, setExpanded] = useState(false);
-
   const { items: users } = useAppSelector(state => state.users);
+  const { author } = useAppSelector(state => state.author);
 
   useEffect(() => {
     if (!expanded) {
@@ -32,6 +27,12 @@ export const UserSelector: React.FC<Props> = ({
     };
   }, [expanded]);
 
+  const handleToggleUser = (user: User) => {
+    dispatch(setAuthor(user));
+    dispatch(setPost(null));
+    setExpanded(false);
+  };
+
   return (
     <div
       data-cy="UserSelector"
@@ -48,7 +49,7 @@ export const UserSelector: React.FC<Props> = ({
             setExpanded(current => !current);
           }}
         >
-          <span>{selectedUser?.name || 'Choose a user'}</span>
+          <span>{author?.name || 'Choose a user'}</span>
 
           <span className="icon is-small">
             <i className="fas fa-angle-down" aria-hidden="true" />
@@ -63,10 +64,10 @@ export const UserSelector: React.FC<Props> = ({
               key={user.id}
               href={`#user-${user.id}`}
               onClick={() => {
-                onChange(user);
+                handleToggleUser(user);
               }}
               className={classNames('dropdown-item', {
-                'is-active': user.id === selectedUser?.id,
+                'is-active': user.id === author?.id,
               })}
             >
               {user.name}

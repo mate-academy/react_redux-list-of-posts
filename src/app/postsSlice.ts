@@ -4,13 +4,13 @@ import { getUserPosts } from '../api/posts';
 
 type PostsState = {
   items: Post[];
-  loading: boolean;
+  loaded: boolean;
   hasError: boolean;
 };
 
 const initialState: PostsState = {
   items: [],
-  loading: false,
+  loaded: false,
   hasError: false,
 };
 
@@ -30,17 +30,17 @@ const postSlice = createSlice({
   extraReducers: builder => {
     builder
       .addCase(loadPosts.pending, state => {
-        state.loading = true;
+        state.loaded = false;
         state.hasError = false;
         state.items = [];
       })
       .addCase(loadPosts.fulfilled, (state, action) => {
         state.items = action.payload;
-        state.loading = false;
+        state.loaded = true;
         state.hasError = false;
       })
       .addCase(loadPosts.rejected, state => {
-        state.loading = false;
+        state.loaded = true;
         state.hasError = true;
       });
   },

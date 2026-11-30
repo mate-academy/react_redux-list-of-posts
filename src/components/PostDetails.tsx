@@ -1,20 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Loader } from './Loader';
 import { NewCommentForm } from './NewCommentForm';
-
-import * as commentsApi from '../api/comments';
-
 import { Post } from '../types/Post';
-import { Comment, CommentData } from '../types/Comment';
+import { CommentData } from '../types/Comment';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { loadComments } from '../app/commentsSlice';
+import { loadComments, addComment, deleteComment } from '../app/commentsSlice';
 
 type Props = {
   post?: Post | null;
 };
 
 export const PostDetails: React.FC<Props> = ({ post }) => {
-  const [comments, setComments] = useState<Comment[]>([]);
   const [visible, setVisible] = useState(false);
   const [isErrorOccurred, setIsErrorOccurred] = useState<boolean>(false);
 
@@ -26,12 +22,15 @@ export const PostDetails: React.FC<Props> = ({ post }) => {
     }
 
     setVisible(false);
+    setIsErrorOccurred(false);
     dispatch(loadComments(post.id));
   }, [post, dispatch]);
 
-  const { items, loading, hasError } = useAppSelector(state => state.comments);
-
-  useEffect(() => setComments(items), [items]);
+  const {
+    items: comments,
+    loaded,
+    hasError,
+  } = useAppSelector(state => state.comments);
 
   if (!post) {
     return (
@@ -41,27 +40,35 @@ export const PostDetails: React.FC<Props> = ({ post }) => {
     );
   }
 
-  const addComment = async ({ name, email, body }: CommentData) => {
-    try {
-      const newComment = await commentsApi.createComment({
-        name,
-        email,
-        body,
-        postId: post.id,
-      });
+  const handleAddComment = async ({ name, email, body }: CommentData) => {
+    if (!post) {
+      return;
+    }
 
-      setComments(currentComments => [...currentComments, newComment]);
-    } catch (error) {
+    setIsErrorOccurred(false);
+
+    try {
+      await dispatch(
+        addComment({
+          name,
+          email,
+          body,
+          postId: post.id,
+        }),
+      ).unwrap();
+    } catch {
       setIsErrorOccurred(true);
     }
   };
 
-  const deleteComment = async (commentId: number) => {
-    setComments(currentComments =>
-      currentComments.filter(comment => comment.id !== commentId),
-    );
+  const handleDeleteComment = async (commentId: number) => {
+    setIsErrorOccurred(false);
 
-    await commentsApi.deleteComment(commentId);
+    try {
+      await dispatch(deleteComment(commentId)).unwrap();
+    } catch {
+      setIsErrorOccurred(true);
+    }
   };
 
   return (
@@ -73,21 +80,21 @@ export const PostDetails: React.FC<Props> = ({ post }) => {
       </div>
 
       <div className="block">
-        {loading && <Loader />}
+        {!loaded && <Loader />}
 
-        {!loading && (hasError || isErrorOccurred) && (
+        {loaded && (Boolean(hasError) || isErrorOccurred) && (
           <div className="notification is-danger" data-cy="CommentsError">
             Something went wrong
           </div>
         )}
 
-        {!loading && !hasError && comments.length === 0 && (
+        {loaded && !hasError && comments.length === 0 && (
           <p className="title is-4" data-cy="NoCommentsMessage">
             No comments yet
           </p>
         )}
 
-        {!loading && !hasError && comments.length > 0 && (
+        {loaded && !hasError && comments.length > 0 && (
           <>
             <p className="title is-4">Comments:</p>
 
@@ -107,7 +114,7 @@ export const PostDetails: React.FC<Props> = ({ post }) => {
                     type="button"
                     className="delete is-small"
                     aria-label="delete"
-                    onClick={() => deleteComment(comment.id)}
+                    onClick={() => handleDeleteComment(comment.id)}
                   >
                     delete button
                   </button>
@@ -121,7 +128,7 @@ export const PostDetails: React.FC<Props> = ({ post }) => {
           </>
         )}
 
-        {!loading && !visible && !hasError && (
+        {loaded && !visible && !hasError && (
           <button
             data-cy="WriteCommentButton"
             type="button"
@@ -132,7 +139,7 @@ export const PostDetails: React.FC<Props> = ({ post }) => {
           </button>
         )}
 
-        {!loading && visible && <NewCommentForm onSubmit={addComment} />}
+        {loaded && visible && <NewCommentForm onSubmit={handleAddComment} />}
       </div>
     </div>
   );
