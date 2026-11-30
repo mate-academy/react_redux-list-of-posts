@@ -2,8 +2,8 @@
 import { client } from '../utils/fetchClient';
 import { Comment } from '../types/Comment';
 
-export const getPostComments = (postId: number) => {
-  return client.get<Comment[]>(`/comments?postId=${postId}`);
+export const getPostComments = (postId: number, signal?: AbortSignal) => {
+  return client.get<Comment[]>(`/comments?postId=${postId}`, signal);
 };
 
 export const createComment = (data: Omit<Comment, 'id'>) => {
