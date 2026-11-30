@@ -93,7 +93,11 @@ const commentsSlice = createSlice({
           items: [...state.items, action.payload],
         };
       })
-      .addCase(addComment.rejected, state => {
+      .addCase(addComment.rejected, (state, action) => {
+          if (state.postId !== action.meta.arg.postId) {
+            return state;
+        }
+
         return {
           ...state,
           hasError: true,
