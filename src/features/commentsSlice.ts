@@ -93,30 +93,19 @@ export function addComment(data: Omit<Comment, 'id'>): AppThunk<Promise<void>> {
 export function deleteComment(
   postId: number,
   commentId: number,
-): AppThunk<Promise<void>> {
+): AppThunk<Promise<boolean>> {
   return async (dispatch, getState) => {
-    dispatch(commentRemoved(commentId));
-
     try {
       await commentsApi.deleteComment(commentId);
-
-      // A reload of the same post may have included the comment before deletion.
-      const { selectedPost, comments } = getState();
-
-      if (
-        selectedPost?.id === postId &&
-        comments.items.some(comment => comment.id === commentId)
-      ) {
-        dispatch(commentRemoved(commentId));
-      }
     } catch {
-      if (
-        getState().selectedPost?.id === postId &&
-        getState().comments.loaded
-      ) {
-        dispatch(commentsFailed());
-      }
+      return false;
     }
+
+    if (getState().selectedPost?.id === postId) {
+      dispatch(commentRemoved(commentId));
+    }
+
+    return true;
   };
 }
 

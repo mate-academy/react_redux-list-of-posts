@@ -1215,6 +1215,7 @@ describe('', () => {
     });
 
     it('should delete a comment immediately', () => {
+      page.spyOnCommentsDelete(1);
       postDetails.deleteCommentButton(0).click();
 
       postDetails.comments().should('have.length', 4);
@@ -1222,6 +1223,30 @@ describe('', () => {
       postDetails.comments().eq(0).byDataCy('CommentAuthor')
         .should('have.text', 'quo vero reiciendis velit similique earum')
         .and('have.attr', 'href', 'mailto:Jayne_Kuhic@sydney.com');
+    });
+
+    it('should restore a comment in place after a failed deletion and allow retry', () => {
+      cy.intercept('DELETE', '**/comments/2', {
+        statusCode: 500,
+        delay: 500,
+        body: { message: 'Delete failed' },
+      }).as('deleteFailure');
+
+      postDetails.deleteCommentButton(1).click();
+      postDetails.comments().should('have.length', 4);
+
+      cy.wait('@deleteFailure');
+      postDetails.comments().should('have.length', 5);
+      postDetails.comments().eq(1).byDataCy('CommentAuthor')
+        .should('have.attr', 'href', 'mailto:Jayne_Kuhic@sydney.com');
+      cy.byDataCy('CommentDeleteError').should('be.visible');
+
+      page.spyOnCommentsDelete(2);
+      postDetails.deleteCommentButton(1).click();
+
+      cy.wait('@comments2DeleteRequest');
+      postDetails.comments().should('have.length', 4);
+      cy.byDataCy('CommentDeleteError').should('not.exist');
     });
 
     it('should send delete request with a deleted comment id', () => {

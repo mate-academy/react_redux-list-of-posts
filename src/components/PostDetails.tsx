@@ -16,12 +16,11 @@ type Props = {
 
 export const PostDetails: React.FC<Props> = ({ post }) => {
   const dispatch = useAppDispatch();
-  const {
-    items: comments,
-    loaded,
-    hasError,
-  } = useAppSelector(state => state.comments);
+  const { items, loaded, hasError } = useAppSelector(state => state.comments);
   const [visible, setVisible] = useState(false);
+  const [deletingIds, setDeletingIds] = useState<number[]>([]);
+  const [hasDeleteError, setHasDeleteError] = useState(false);
+  const comments = items.filter(comment => !deletingIds.includes(comment.id));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -30,6 +29,19 @@ export const PostDetails: React.FC<Props> = ({ post }) => {
 
     return () => controller.abort();
   }, [dispatch, post.id]);
+
+  async function handleDelete(commentId: number) {
+    setDeletingIds(ids => [...ids, commentId]);
+    setHasDeleteError(false);
+
+    const deleted = await dispatch(deleteComment(post.id, commentId));
+
+    setDeletingIds(ids => ids.filter(id => id !== commentId));
+
+    if (!deleted) {
+      setHasDeleteError(true);
+    }
+  }
 
   return (
     <div className="content" data-cy="PostDetails">
@@ -45,6 +57,16 @@ export const PostDetails: React.FC<Props> = ({ post }) => {
         {loaded && hasError && (
           <div className="notification is-danger" data-cy="CommentsError">
             Something went wrong
+          </div>
+        )}
+
+        {loaded && !hasError && hasDeleteError && (
+          <div
+            className="notification is-danger"
+            data-cy="CommentDeleteError"
+            role="alert"
+          >
+            Could not delete the comment. Try again.
           </div>
         )}
 
@@ -74,7 +96,7 @@ export const PostDetails: React.FC<Props> = ({ post }) => {
                     type="button"
                     className="delete is-small"
                     aria-label="delete"
-                    onClick={() => dispatch(deleteComment(post.id, comment.id))}
+                    onClick={() => handleDelete(comment.id)}
                   >
                     delete button
                   </button>
