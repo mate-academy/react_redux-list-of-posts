@@ -1,25 +1,23 @@
-// function wait(delay: number) {
-//   return new Promise(done => setTimeout(done, delay));
-// }
-
-function read(key: string) {
-  const data = window.localStorage.getItem(key);
-
+function read<T>(key: string): T | null {
   try {
-    return data && JSON.parse(data);
-  } catch (error) {
+    const data = window.localStorage.getItem(key);
+
+    return data !== null ? (JSON.parse(data) as T) : null;
+  } catch {
     return null;
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function write(key: string, data: any) {
-  window.localStorage.setItem(key, JSON.stringify(data));
+function write<T>(key: string, data: T): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(data));
+  } catch {
+    // ігноруємо помилки доступу до localStorage або перевищення квоти
+  }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function init(key: string, initialData: any) {
-  if (!read(key)) {
+export function init<T>(key: string, initialData: T): void {
+  if (read<T>(key) === null) {
     write(key, initialData);
   }
 }
