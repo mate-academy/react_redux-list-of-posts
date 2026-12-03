@@ -1,20 +1,19 @@
 import classNames from 'classnames';
 import React, { useState } from 'react';
-import { CommentData } from '../types/Comment';
+import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { addPostComment } from '../api/comments';
 
-type Props = {
-  onSubmit: (data: CommentData) => Promise<void>;
-};
+export const NewCommentForm: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const selectedPost = useAppSelector(state => state.selectedPost);
 
-export const NewCommentForm: React.FC<Props> = ({ onSubmit }) => {
   const [submitting, setSubmitting] = useState(false);
-
+  const [submitError, setSubmitError] = useState(false);
   const [errors, setErrors] = useState({
     name: false,
     email: false,
     body: false,
   });
-
   const [{ name, email, body }, setValues] = useState({
     name: '',
     email: '',
@@ -33,6 +32,7 @@ export const NewCommentForm: React.FC<Props> = ({ onSubmit }) => {
       email: false,
       body: false,
     });
+    setSubmitError(false);
   };
 
   const handleChange = (
@@ -42,30 +42,45 @@ export const NewCommentForm: React.FC<Props> = ({ onSubmit }) => {
 
     setValues(current => ({ ...current, [field]: value }));
     setErrors(current => ({ ...current, [field]: false }));
+    setSubmitError(false);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedBody = body.trim();
+
     setErrors({
-      name: !name,
-      email: !email,
-      body: !body,
+      name: !trimmedName,
+      email: !trimmedEmail,
+      body: !trimmedBody,
     });
 
-    if (!name || !email || !body) {
+    if (!trimmedName || !trimmedEmail || !trimmedBody || !selectedPost) {
       return;
     }
 
     setSubmitting(true);
+    setSubmitError(false);
 
-    // it is very easy to forget about `await` keyword
-    await onSubmit({ name, email, body });
+    try {
+      await dispatch(
+        addPostComment({
+          name: trimmedName,
+          email: trimmedEmail,
+          body: trimmedBody,
+          postId: selectedPost.id,
+        }),
+      ).unwrap();
 
-    // and the spinner will disappear immediately
-    setSubmitting(false);
-    setValues(current => ({ ...current, body: '' }));
-    // We keep the entered name and email
+      setValues(current => ({ ...current, body: '' }));
+    } catch {
+      setSubmitError(true);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -167,21 +182,31 @@ export const NewCommentForm: React.FC<Props> = ({ onSubmit }) => {
         )}
       </div>
 
+      {submitError && (
+        <div className="notification is-danger is-light">
+          Unable to add a comment
+        </div>
+      )}
+
       <div className="field is-grouped">
         <div className="control">
           <button
             type="submit"
-            className={classNames('button', 'is-link', {
+            className={classNames('button is-link', {
               'is-loading': submitting,
             })}
+            disabled={submitting}
           >
             Add
           </button>
         </div>
 
         <div className="control">
-          {/* eslint-disable-next-line react/button-has-type */}
-          <button type="reset" className="button is-link is-light">
+          <button
+            type="reset"
+            className="button is-link is-light"
+            disabled={submitting}
+          >
             Clear
           </button>
         </div>
