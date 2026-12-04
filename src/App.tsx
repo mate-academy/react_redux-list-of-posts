@@ -10,16 +10,24 @@ import { PostDetails } from './components/PostDetails';
 import { UserSelector } from './components/UserSelector';
 import { Loader } from './components/Loader';
 import { getUserPosts } from './api/posts';
-import { User } from './types/User';
+
 import { Post } from './types/Post';
+import { useAppDispatch, useAppSelector } from './app/hooks';
+import {
+  fetchUsers,
+  selectAuthor,
+  setAuthor,
+} from './features/users/usersSlice';
 
 export const App: React.FC = () => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [hasError, setError] = useState(false);
 
-  const [author, setAuthor] = useState<User | null>(null);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+
+  const dispatch = useAppDispatch();
+  const author = useAppSelector(selectAuthor);
 
   function loadUserPosts(userId: number) {
     setLoaded(false);
@@ -43,6 +51,10 @@ export const App: React.FC = () => {
     }
   }, [author]);
 
+  useEffect(() => {
+    dispatch(fetchUsers());
+  }, [dispatch]);
+
   return (
     <main className="section">
       <div className="container">
@@ -50,7 +62,10 @@ export const App: React.FC = () => {
           <div className="tile is-parent">
             <div className="tile is-child box is-success">
               <div className="block">
-                <UserSelector value={author} onChange={setAuthor} />
+                <UserSelector
+                  value={author}
+                  onChange={event => dispatch(setAuthor(event))}
+                />
               </div>
 
               <div className="block" data-cy="MainContent">

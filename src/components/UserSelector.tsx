@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import classNames from 'classnames';
 import { User } from '../types/User';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { fetchUsers, selectUsers } from '../features/users/usersSlice';
+import { useAppSelector } from '../app/hooks';
+import { selectUsers } from '../features/users/usersSlice';
 
 type Props = {
   value: User | null;
@@ -14,12 +14,8 @@ export const UserSelector: React.FC<Props> = ({
   onChange,
 }) => {
   const users = useAppSelector(selectUsers);
-  const dispatch = useAppDispatch();
-  const [expanded, setExpanded] = useState(false);
 
-  useEffect(() => {
-    dispatch(fetchUsers());
-  }, [dispatch]);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     if (!expanded) {
