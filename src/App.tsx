@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import classNames from 'classnames';
 
 import 'bulma/css/bulma.css';
@@ -10,7 +10,6 @@ import { PostDetails } from './components/PostDetails';
 import { UserSelector } from './components/UserSelector';
 import { Loader } from './components/Loader';
 
-import { Post } from './types/Post';
 import { useAppDispatch, useAppSelector } from './app/hooks';
 import {
   fetchUsers,
@@ -20,17 +19,20 @@ import {
 import {
   fetchUserPosts,
   setPosts,
+  setSelectedPost,
+  selectedPost as postSelectedPost,
   posts as postsItems,
   loaded as postsLoaded,
   hasError as postsHasError,
 } from './features/posts/postsSlice';
 
 export const App: React.FC = () => {
-  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+  // / const [selectedPost, setSelectedPost] = useState<Post | null>(null);
 
   const dispatch = useAppDispatch();
   const author = useAppSelector(selectAuthor);
   const posts = useAppSelector(postsItems);
+  const selectedPost = useAppSelector(postSelectedPost);
   const loaded = useAppSelector(postsLoaded);
   const hasError = useAppSelector(postsHasError);
 
@@ -91,7 +93,9 @@ export const App: React.FC = () => {
                   <PostsList
                     posts={posts}
                     selectedPostId={selectedPost?.id}
-                    onPostSelected={setSelectedPost}
+                    onPostSelected={event => {
+                      dispatch(setSelectedPost(event));
+                    }}
                   />
                 )}
               </div>

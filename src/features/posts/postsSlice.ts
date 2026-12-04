@@ -11,6 +11,7 @@ export interface PostsState {
   hasError: boolean;
   status: 'idle' | 'loading' | 'failed';
   items: Post[];
+  selectedPost: Post | null;
 }
 
 const initialState: PostsState = {
@@ -18,6 +19,7 @@ const initialState: PostsState = {
   hasError: false,
   status: 'idle',
   items: [],
+  selectedPost: null,
 };
 
 export const fetchUserPosts = createAsyncThunk(
@@ -36,6 +38,9 @@ export const postsSlice = createSlice({
   reducers: {
     setPosts: (state, action: PayloadAction<Post[]>) => {
       state.items = action.payload;
+    },
+    setSelectedPost: (state, action: PayloadAction<Post | null>) => {
+      state.selectedPost = action.payload;
     },
   },
   extraReducers: builder => {
@@ -59,9 +64,10 @@ export const postsSlice = createSlice({
   },
 });
 
-export const { setPosts } = postsSlice.actions;
+export const { setPosts, setSelectedPost } = postsSlice.actions;
 
 export const posts = (state: RootState) => state.posts.items;
+export const selectedPost = (state: RootState) => state.posts.selectedPost;
 export const loaded = (state: RootState) => state.posts.loaded;
 export const hasError = (state: RootState) => state.posts.hasError;
 
