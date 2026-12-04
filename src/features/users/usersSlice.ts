@@ -9,13 +9,11 @@ import { getUsers } from '../../api/users';
 
 export interface UsersState {
   users: User[];
-  status: 'idle' | 'loading' | 'failed';
   author: User | null;
 }
 
 const initialState: UsersState = {
   users: [],
-  status: 'idle',
   author: null,
 };
 
@@ -32,17 +30,9 @@ export const usersSlice = createSlice({
     },
   },
   extraReducers: builder => {
-    builder
-      .addCase(fetchUsers.pending, state => {
-        state.status = 'loading';
-      })
-      .addCase(fetchUsers.fulfilled, (state, action) => {
-        state.status = 'idle';
-        state.users = action.payload;
-      })
-      .addCase(fetchUsers.rejected, state => {
-        state.status = 'failed';
-      });
+    builder.addCase(fetchUsers.fulfilled, (state, action) => {
+      state.users = action.payload;
+    });
   },
 });
 

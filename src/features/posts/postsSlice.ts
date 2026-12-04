@@ -9,7 +9,6 @@ import { getUserPosts } from '../../api/posts';
 export interface PostsState {
   loaded: boolean;
   hasError: boolean;
-  status: 'idle' | 'loading' | 'failed';
   items: Post[];
   selectedPost: Post | null;
 }
@@ -17,7 +16,6 @@ export interface PostsState {
 const initialState: PostsState = {
   loaded: false,
   hasError: false,
-  status: 'idle',
   items: [],
   selectedPost: null,
 };
@@ -46,18 +44,15 @@ export const postsSlice = createSlice({
   extraReducers: builder => {
     builder
       .addCase(fetchUserPosts.pending, state => {
-        state.status = 'loading';
         state.loaded = false;
         state.hasError = false;
       })
       .addCase(fetchUserPosts.fulfilled, (state, action) => {
-        state.status = 'idle';
         state.items = action.payload;
         state.loaded = true;
         state.hasError = false;
       })
       .addCase(fetchUserPosts.rejected, state => {
-        state.status = 'failed';
         state.loaded = true;
         state.hasError = true;
       });

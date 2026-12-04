@@ -27,8 +27,6 @@ import {
 } from './features/posts/postsSlice';
 
 export const App: React.FC = () => {
-  // / const [selectedPost, setSelectedPost] = useState<Post | null>(null);
-
   const dispatch = useAppDispatch();
   const author = useAppSelector(selectAuthor);
   const posts = useAppSelector(postsItems);
@@ -43,12 +41,12 @@ export const App: React.FC = () => {
   useEffect(() => {
     // we clear the post when an author is changed
     // not to confuse the user
-    setSelectedPost(null);
+    dispatch(setSelectedPost(null));
 
     if (author) {
       loadUserPosts(author.id);
     } else {
-      setPosts([]);
+      dispatch(setPosts([]));
     }
   }, [author]);
 
