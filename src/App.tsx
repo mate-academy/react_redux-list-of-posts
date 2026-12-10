@@ -13,12 +13,12 @@ import { useAppDispatch, useAppSelector } from './app/hooks';
 import { loadUsers } from './features/users';
 import { actions as authorActions } from './features/author';
 import { actions as postsActions, loadUserPosts } from './features/posts';
-import { actions as selectedPostActions } from './features/selecredPost';
+import { actions as selectedPostActions } from './features/selectedPost';
 
 export const App: React.FC = () => {
   const dispatch = useAppDispatch();
   const author = useAppSelector(state => state.author);
-  const selectedPost = useAppSelector(state => state.selecredPost);
+  const selectedPost = useAppSelector(state => state.selectedPost);
   const {
     loaded,
     hasError,

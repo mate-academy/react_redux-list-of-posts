@@ -2,15 +2,15 @@ import { configureStore, ThunkAction, Action } from '@reduxjs/toolkit';
 import usersReducer from '../features/users';
 import authorReducer from '../features/author';
 import postsReducer from '../features/posts';
-import selecredPostReducer from '../features/selecredPost';
+import selecredPostReducer from '../features/selectedPost';
 import commentsReducer from '../features/comments';
 
 export const store = configureStore({
   reducer: {
-    user: usersReducer,
+    users: usersReducer,
     author: authorReducer,
     posts: postsReducer,
-    selecredPost: selecredPostReducer,
+    selectedPost: selecredPostReducer,
     comments: commentsReducer,
   },
 });
@@ -25,3 +25,4 @@ export type AppThunk<ReturnType = void> = ThunkAction<
   unknown,
   Action<string>
 >;
+/* eslint-enable @typescript-eslint/indent */
