@@ -56,6 +56,12 @@ export const commentsSlice = createSlice({
           ...state,
           items: state.items.filter(comment => comment.id !== action.meta.arg),
         };
+      })
+      .addCase(deleteComment.rejected, state => {
+        return {
+          ...state,
+          hasError: true,
+        };
       });
   },
 });
