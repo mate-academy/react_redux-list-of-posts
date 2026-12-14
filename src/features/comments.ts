@@ -51,7 +51,7 @@ export const commentsSlice = createSlice({
       .addCase(addComment.rejected, state => {
         return { ...state, hasError: true };
       })
-      .addCase(deleteComment.pending, (state, action) => {
+      .addCase(deleteComment.fulfilled, (state, action) => {
         return {
           ...state,
           items: state.items.filter(comment => comment.id !== action.meta.arg),
