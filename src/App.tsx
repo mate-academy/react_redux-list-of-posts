@@ -26,7 +26,7 @@ export const App: React.FC = () => {
   } = useAppSelector(state => state.posts);
 
   useEffect(() => {
-    dispatch(fetchUsers()).then(action => console.log('result: ',action));
+    dispatch(fetchUsers());
   }, [dispatch]);
 
   useEffect(() => {
