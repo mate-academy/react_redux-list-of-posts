@@ -17,6 +17,7 @@ module.exports = {
       'files': ['**/*.spec.jsx'],
       'rules': {
         'react/jsx-filename-extension': ['off'],
+        'no-param-reassign': ['error', {props: false}],
       }
     }
   ],
