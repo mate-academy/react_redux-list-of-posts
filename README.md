@@ -1,23 +1,38 @@
-# React + Redux list of posts
+# React Redux List of Posts
 
-This task is based on [Dynamic List of Posts](https://github.com/mate-academy/react_dynamic-list-of-posts#react_dynamic-list-of-posts). If you skipped that task in the React section, you need to complete it first and only then move on to connecting Redux to this task.
+[DEMO LINK](https://Igor-hrm.github.io/react_redux-list-of-posts/)
 
-> Here is the [working DEMO](https://mate-academy.github.io/react_redux-list-of-posts/)
+A React and TypeScript app for browsing posts by author, reading discussions, and managing comments. Redux Toolkit manages shared state across the app.
 
-Learn the implemented App and the example and reimplement it with Redux having the next slice:
-- `users` and remove `UsersContext`;
-- `author` that is currently in the `App`;
-- `posts` having 3 props `loaded`, `hasError` and `items`;
-- `selectedPost`;
-- `comments` with `loaded`, `hasError` and `items` props (keep the `visible` in the `PostDetails`);
-- `NewCommentForm` should keep its state.
+## Features
 
-## Useful links
-- [Why Redux Toolkit is How To Use Redux Today](https://redux.js.org/introduction/why-rtk-is-redux-today)
-- [Learn Modern Redux Livestream](https://redux.js.org/introduction/getting-started#learn-modern-redux-livestream)
+- Author selection from a dropdown menu
+- Post list filtered by the selected author
+- Side panel with the full post and its comments
+- Comment form with required field validation
+- Comment deletion with immediate feedback
+- Loading indicators, error messages, and empty states
 
-## Instructions
-- Implement a solution following the [React task guideline](https://github.com/mate-academy/react_task-guideline#react-tasks-guideline).
-- Use the [React TypeScript cheat sheet](https://mate-academy.github.io/fe-program/js/extra/react-typescript).
-- This task does not have tests yet!
-- Replace `<your_account>` with your Github username in the [DEMO LINK](https://<your_account>.github.io/react_redux-list-of-posts/) and add it to the PR description.
+## Technologies
+
+- React
+- TypeScript
+- Redux Toolkit
+- React Redux
+- SCSS
+- Bulma
+- REST API with Fetch
+- Cypress
+
+## Getting started
+
+```bash
+git clone https://github.com/Igor-hrm/react_redux-list-of-posts.git
+cd react_redux-list-of-posts
+npm install
+npm start
+```
+
+## Documentation
+
+See the [Redux store](src/app/store.ts) for the app's state structure, the [feature slices](src/features/) for update logic, and the [API modules](src/api/) for server requests.
