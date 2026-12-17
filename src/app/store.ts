@@ -1,10 +1,21 @@
 import { configureStore, ThunkAction, Action } from '@reduxjs/toolkit';
 // eslint-disable-next-line import/no-cycle
 import counterReducer from '../features/counter/counterSlice';
+import usersReducer from '../features/users/usersSlice';
+
+import author from '../features/author/authorSlice';
+import selectedPost from '../features/selectedPost/selectedPostSlice';
+import posts from '../features/posts/postsSlice';
+import comments from '../features/comments/commentsSlice';
 
 export const store = configureStore({
   reducer: {
     counter: counterReducer,
+    users: usersReducer,
+    author,
+    posts,
+    selectedPost,
+    comments,
   },
 });
 
