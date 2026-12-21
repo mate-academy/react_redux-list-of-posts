@@ -24,7 +24,7 @@ export const PostDetails: React.FC<Props> = ({ post }) => {
     items: comments,
     loaded,
     hasError,
-  } = useAppSelector(state => state.comment);
+  } = useAppSelector(state => state.comments);
 
   const [visible, setVisible] = useState(false);
 
