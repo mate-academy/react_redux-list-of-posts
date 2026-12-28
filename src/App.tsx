@@ -4,29 +4,30 @@ import classNames from 'classnames';
 import 'bulma/css/bulma.css';
 import '@fortawesome/fontawesome-free/css/all.css';
 import './App.scss';
+
 import { useAppDispatch, useAppSelector } from './app/hooks';
+
 import { init } from './features/users/usersSlice';
 import { setAuthor } from './features/author/authorSlice';
+
+import { init as initPosts, clearPosts } from './features/posts/postsSlice';
+
+import { setSelectedPost } from './features/posts/selectedPostSlice';
 
 import { PostsList } from './components/PostsList';
 import { PostDetails } from './components/PostDetails';
 import { UserSelector } from './components/UserSelector';
 import { Loader } from './components/Loader';
-import {
-  init as initPosts,
-  clearPosts,
-  setSelectedPost,
-} from './features/posts/postsSlice';
 
 export const App: React.FC = () => {
+  const dispatch = useAppDispatch();
+
   const loaded = useAppSelector(state => state.posts.loaded);
   const hasError = useAppSelector(state => state.posts.hasError);
   const posts = useAppSelector(state => state.posts.items);
-  const selectedPost = useAppSelector(state => state.posts.selectedPost);
 
+  const selectedPost = useAppSelector(state => state.selectedPost);
   const author = useAppSelector(state => state.author);
-
-  const dispatch = useAppDispatch();
 
   useEffect(() => {
     dispatch(setSelectedPost(null));
@@ -98,7 +99,7 @@ export const App: React.FC = () => {
               },
             )}
           >
-            <div className="tile is-child box is-success ">
+            <div className="tile is-child box is-success">
               {selectedPost && <PostDetails post={selectedPost} />}
             </div>
           </div>
