@@ -1,21 +1,19 @@
-import { configureStore, ThunkAction, Action } from '@reduxjs/toolkit';
-// eslint-disable-next-line import/no-cycle
-import counterReducer from '../features/counter/counterSlice';
+import { combineSlices, configureStore } from '@reduxjs/toolkit';
+import { authorSlice } from '../features/author';
+import { selectedPostSlice } from '../features/selectedPost';
+import { usersSlice } from '../features/users';
+import { postsSlice } from '../features/posts';
+import { commentsSlice } from '../features/comments';
 
-export const store = configureStore({
-  reducer: {
-    counter: counterReducer,
-  },
-});
+const rootReducer = combineSlices(
+  authorSlice,
+  selectedPostSlice,
+  usersSlice,
+  postsSlice,
+  commentsSlice,
+);
 
+export const store = configureStore({ reducer: rootReducer });
+
+export type RootState = ReturnType<typeof rootReducer>;
 export type AppDispatch = typeof store.dispatch;
-export type RootState = ReturnType<typeof store.getState>;
-
-/* eslint-disable @typescript-eslint/indent */
-export type AppThunk<ReturnType = void> = ThunkAction<
-  ReturnType,
-  RootState,
-  unknown,
-  Action<string>
->;
-/* eslint-enable @typescript-eslint/indent */
